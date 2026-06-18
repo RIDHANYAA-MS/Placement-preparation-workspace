@@ -1,4 +1,4 @@
-# Placement OS — 2026
+# Placement — 2026
 
 A self-contained placement preparation workspace built for Amrita Chennai students targeting 2026 placements.
 
