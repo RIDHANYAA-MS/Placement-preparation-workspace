@@ -1,0 +1,2873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Placement Workspace — 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════════════════════ */
+:root {
+  --bg:          #F8F9FB;
+  --surface:     #FFFFFF;
+  --surface2:    #F1F3F7;
+  --border:      #E4E7EF;
+  --border-soft: #EEF0F6;
+
+  --text:        #0F1724;
+  --text2:       #4B5568;
+  --text3:       #9AA3B2;
+  --text-inv:    #FFFFFF;
+
+  --blue:        #2563EB;
+  --blue-dim:    #DBEAFE;
+  --blue-text:   #1D4ED8;
+  --green:       #16A34A;
+  --green-dim:   #DCFCE7;
+  --green-text:  #15803D;
+  --amber:       #D97706;
+  --amber-dim:   #FEF3C7;
+  --red:         #DC2626;
+  --red-dim:     #FEE2E2;
+  --purple:      #7C3AED;
+  --purple-dim:  #EDE9FE;
+
+  --radius-sm:   5px;
+  --radius:      8px;
+  --radius-lg:   12px;
+  --radius-xl:   16px;
+
+  --shadow-sm:   0 1px 2px rgba(0,0,0,.05);
+  --shadow:      0 1px 4px rgba(0,0,0,.07), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-md:   0 4px 16px rgba(0,0,0,.08), 0 1px 4px rgba(0,0,0,.05);
+
+  --font:  'Inter', system-ui, -apple-system, sans-serif;
+  --mono:  'JetBrains Mono', 'Fira Code', monospace;
+
+  --sidebar-w: 220px;
+  --header-h: 56px;
+}
+
+/* ═══════════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 14px; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+button { font-family: var(--font); cursor: pointer; border: none; background: none; }
+input, textarea, select { font-family: var(--font); }
+a { color: inherit; text-decoration: none; }
+
+/* ═══════════════════════════════════════════════
+   SHELL LAYOUT
+═══════════════════════════════════════════════ */
+.shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) 1fr;
+  grid-template-rows: var(--header-h) 1fr;
+  min-height: 100vh;
+}
+
+/* ═══════════════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════════════ */
+.sidebar {
+  grid-row: 1 / 3;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+.sidebar-brand {
+  padding: 18px 20px 16px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.brand-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -.02em;
+  line-height: 1.2;
+}
+.brand-sub {
+  font-size: 11px;
+  color: var(--text3);
+  font-family: var(--mono);
+  margin-top: 2px;
+}
+
+.nav-group { padding: 14px 12px 0; }
+.nav-group + .nav-group { padding-top: 10px; }
+.nav-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text3);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  padding: 0 8px;
+  margin-bottom: 4px;
+  display: block;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 10px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  color: var(--text2);
+  font-weight: 400;
+  transition: background .1s, color .1s;
+  cursor: pointer;
+  margin-bottom: 1px;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: none;
+}
+.nav-item:hover { background: var(--bg); color: var(--text); }
+.nav-item.active { background: var(--blue-dim); color: var(--blue-text); font-weight: 500; }
+.nav-item svg { width: 15px; height: 15px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nav-badge {
+  margin-left: auto;
+  font-size: 10px;
+  font-family: var(--mono);
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: var(--surface2);
+  color: var(--text3);
+}
+.nav-item.active .nav-badge { background: var(--blue); color: #fff; }
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 14px 20px;
+  border-top: 1px solid var(--border-soft);
+}
+.progress-summary { font-size: 11px; color: var(--text3); }
+.progress-summary strong { color: var(--text2); font-weight: 600; }
+.sidebar-prog {
+  height: 3px;
+  background: var(--border);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+.sidebar-prog-fill {
+  height: 100%;
+  background: var(--blue);
+  border-radius: 99px;
+  transition: width .4s ease;
+}
+
+/* ═══════════════════════════════════════════════
+   HEADER
+═══════════════════════════════════════════════ */
+.header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 28px;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.header-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -.01em;
+  flex: 1;
+}
+.header-meta {
+  font-size: 12px;
+  color: var(--text3);
+  font-family: var(--mono);
+}
+.header-actions { display: flex; gap: 8px; align-items: center; }
+.btn-sm {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 5px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text2);
+  cursor: pointer;
+  transition: all .1s;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.btn-sm:hover { border-color: var(--text3); color: var(--text); }
+.btn-sm svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.btn-primary {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--blue);
+  color: #fff;
+  cursor: pointer;
+  border: none;
+  transition: background .1s;
+}
+.btn-primary:hover { background: var(--blue-text); }
+
+/* ═══════════════════════════════════════════════
+   MAIN CONTENT
+═══════════════════════════════════════════════ */
+.main {
+  overflow-y: auto;
+  padding: 24px 28px;
+  min-height: 0;
+}
+.view { display: none; }
+.view.active { display: block; }
+
+/* ═══════════════════════════════════════════════
+   DASHBOARD VIEW
+═══════════════════════════════════════════════ */
+.dash-grid {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 20px;
+  align-items: start;
+}
+.dash-left { display: flex; flex-direction: column; gap: 20px; }
+.dash-right { display: flex; flex-direction: column; gap: 16px; }
+
+/* Focus strip — the signature element */
+.focus-strip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.focus-strip-head {
+  padding: 16px 20px 14px;
+  border-bottom: 1px solid var(--border-soft);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.focus-eyebrow {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 5px;
+  font-family: var(--mono);
+}
+.focus-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  color: var(--text);
+  line-height: 1.3;
+}
+.focus-sub {
+  font-size: 12px;
+  color: var(--text2);
+  margin-top: 3px;
+  line-height: 1.5;
+}
+.focus-progress-ring {
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+}
+.focus-body { padding: 0; }
+.focus-slot {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.focus-slot:last-child { border-bottom: none; }
+.slot-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.slot-name {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.slot-time-tag {
+  font-size: 10px;
+  font-family: var(--mono);
+  color: var(--text3);
+  background: var(--surface2);
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+.task-list { list-style: none; display: flex; flex-direction: column; gap: 1px; }
+.task-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 6px 0;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+.task-item:hover .task-check { border-color: var(--blue); }
+.task-check {
+  width: 15px;
+  height: 15px;
+  border: 1.5px solid var(--border);
+  border-radius: 3px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all .12s;
+  background: var(--surface);
+}
+.task-check.checked {
+  background: var(--green);
+  border-color: var(--green);
+}
+.task-check.checked svg {
+  display: block;
+  width: 9px;
+  height: 9px;
+  stroke: #fff;
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.task-check svg { display: none; }
+.task-text {
+  font-size: 12.5px;
+  color: var(--text);
+  line-height: 1.5;
+  flex: 1;
+}
+.task-text.done {
+  color: var(--text3);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+.lc-tag {
+  font-size: 10px;
+  font-family: var(--mono);
+  background: var(--blue-dim);
+  color: var(--blue-text);
+  padding: 1px 5px;
+  border-radius: 3px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  margin-top: 2px;
+}
+.focus-target {
+  margin: 0 20px 16px;
+  background: var(--surface2);
+  border-left: 3px solid var(--blue);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 10px 14px;
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.6;
+}
+.focus-target strong { color: var(--blue-text); font-weight: 600; }
+.focus-warn {
+  margin: 0 20px 16px;
+  background: var(--amber-dim);
+  border-left: 3px solid var(--amber);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 10px 14px;
+  font-size: 12px;
+  color: #92400E;
+  line-height: 1.6;
+}
+.focus-actions {
+  padding: 14px 20px;
+  border-top: 1px solid var(--border-soft);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.btn-complete {
+  flex: 1;
+  padding: 9px 16px;
+  background: var(--blue);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .1s;
+  font-family: var(--font);
+}
+.btn-complete:hover { background: var(--blue-text); }
+.btn-complete.done { background: var(--green); }
+.btn-complete.done:hover { background: var(--green-text); }
+.btn-skip {
+  padding: 9px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text2);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn-skip:hover { border-color: var(--text3); }
+
+/* Stats cards */
+.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-sm);
+}
+.stat-val {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -.03em;
+  line-height: 1;
+  font-family: var(--mono);
+}
+.stat-label { font-size: 11px; color: var(--text3); margin-top: 3px; }
+.stat-sub { font-size: 10px; color: var(--text3); margin-top: 6px; font-family: var(--mono); }
+.c-blue { color: var(--blue); }
+.c-green { color: var(--green); }
+.c-amber { color: var(--amber); }
+.c-purple { color: var(--purple); }
+.c-red { color: var(--red); }
+
+/* Phase progress */
+.phase-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+}
+.phase-card-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  margin-bottom: 14px;
+}
+.phase-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-soft);
+  cursor: pointer;
+}
+.phase-row:last-child { border-bottom: none; }
+.phase-row:hover .phase-name { color: var(--blue-text); }
+.phase-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 2px solid var(--border);
+  background: var(--surface);
+}
+.phase-dot.done { background: var(--green); border-color: var(--green); }
+.phase-dot.active { background: var(--blue); border-color: var(--blue); }
+.phase-name { font-size: 12.5px; color: var(--text); flex: 1; }
+.phase-pct {
+  font-size: 11px;
+  font-family: var(--mono);
+  color: var(--text3);
+}
+.phase-prog-bar {
+  height: 2px;
+  background: var(--border);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-top: 4px;
+  flex: 1;
+}
+.phase-prog-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--blue);
+  transition: width .3s;
+}
+.phase-row-inner { flex: 1; }
+
+/* Activity log */
+.log-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+}
+.log-card-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  margin-bottom: 12px;
+}
+.log-form { display: flex; flex-direction: column; gap: 10px; }
+.log-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.log-field { display: flex; flex-direction: column; gap: 4px; }
+.log-field label { font-size: 11px; font-weight: 500; color: var(--text3); }
+.log-input {
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  color: var(--text);
+  background: var(--surface);
+  outline: none;
+  width: 100%;
+  transition: border-color .1s;
+}
+.log-input:focus { border-color: var(--blue); }
+.log-textarea {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  color: var(--text);
+  background: var(--surface);
+  outline: none;
+  width: 100%;
+  resize: none;
+  min-height: 56px;
+  transition: border-color .1s;
+  font-family: var(--font);
+  line-height: 1.5;
+}
+.log-textarea:focus { border-color: var(--blue); }
+.quality-select {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+.q-btn {
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: center;
+  color: var(--text3);
+  background: var(--surface);
+  transition: all .1s;
+}
+.q-btn.active-good { background: var(--green-dim); border-color: #86efac; color: var(--green-text); }
+.q-btn.active-ok { background: var(--amber-dim); border-color: #fcd34d; color: var(--amber); }
+.q-btn.active-bad { background: var(--red-dim); border-color: #fca5a5; color: var(--red); }
+.btn-log {
+  padding: 8px;
+  background: var(--blue);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .1s;
+  font-family: var(--font);
+  width: 100%;
+}
+.btn-log:hover { background: var(--blue-text); }
+
+/* ═══════════════════════════════════════════════
+   TOPICS VIEW
+═══════════════════════════════════════════════ */
+.topics-filter {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.filter-btn {
+  padding: 5px 13px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all .1s;
+  font-family: var(--font);
+}
+.filter-btn:hover { border-color: var(--text3); }
+.filter-btn.active { background: var(--text); border-color: var(--text); color: #fff; font-weight: 500; }
+.filter-count {
+  font-size: 10px;
+  font-family: var(--mono);
+  margin-left: 5px;
+  opacity: .6;
+}
+
+.topic-list { display: flex; flex-direction: column; gap: 8px; }
+.topic-block {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition: border-color .15s;
+}
+.topic-block:hover { border-color: #CBD5E1; }
+.topic-block.is-done { border-color: #86efac; background: #FAFFFE; }
+.topic-block.is-current { border-color: #93C5FD; }
+
+.topic-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  cursor: pointer;
+  user-select: none;
+}
+.topic-head:hover { background: var(--bg); }
+.topic-block.is-done .topic-head:hover { background: #F0FDF8; }
+
+.topic-num {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+  min-width: 24px;
+  font-weight: 500;
+}
+.topic-info { flex: 1; min-width: 0; }
+.topic-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.topic-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 3px;
+}
+.topic-tag {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-family: var(--mono);
+}
+.tag-dsa { background: var(--green-dim); color: var(--green-text); }
+.tag-cpp { background: var(--blue-dim); color: var(--blue-text); }
+.tag-cs { background: var(--purple-dim); color: var(--purple); }
+.tag-apt { background: var(--amber-dim); color: #92400E; }
+.tag-mock { background: #F3E8FF; color: #6B21A8; }
+
+.topic-tasks-done { font-size: 11px; color: var(--text3); font-family: var(--mono); }
+
+.topic-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.topic-check-circle {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all .15s;
+}
+.topic-check-circle.done {
+  background: var(--green);
+  border-color: var(--green);
+}
+.topic-check-circle.done svg { display: block; }
+.topic-check-circle svg {
+  display: none;
+  width: 11px;
+  height: 11px;
+  stroke: #fff;
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.topic-chevron {
+  color: var(--text3);
+  transition: transform .2s;
+  flex-shrink: 0;
+}
+.topic-chevron svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.topic-block.open .topic-chevron { transform: rotate(180deg); }
+
+.topic-body {
+  display: none;
+  border-top: 1px solid var(--border-soft);
+  padding: 16px 18px 18px;
+}
+.topic-block.open .topic-body { display: block; }
+
+.slots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.slot-card {
+  background: var(--bg);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+}
+.slot-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
+.slot-card-name {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.slot-card-time {
+  font-size: 10px;
+  font-family: var(--mono);
+  color: var(--text3);
+}
+
+.body-target {
+  background: #EFF6FF;
+  border-left: 3px solid var(--blue);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 10px 14px;
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.6;
+  margin-bottom: 10px;
+}
+.body-target strong { color: var(--blue-text); font-weight: 600; }
+.body-warn {
+  background: var(--amber-dim);
+  border-left: 3px solid var(--amber);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 10px 14px;
+  font-size: 12px;
+  color: #92400E;
+  line-height: 1.6;
+  margin-bottom: 10px;
+}
+
+.iq-section { margin-top: 14px; }
+.iq-section-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  margin-bottom: 8px;
+}
+.iq-list { display: flex; flex-direction: column; gap: 6px; }
+.iq-item {
+  background: var(--bg);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  padding: 11px 14px;
+  cursor: pointer;
+  transition: border-color .1s;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.iq-item:hover { border-color: #CBD5E1; }
+.iq-item.answered { border-color: #86efac; background: #F0FDF8; }
+.iq-item-info { flex: 1; }
+.iq-item-meta { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; }
+.iq-cat-tag {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-family: var(--mono);
+}
+.cat-dsa { background: var(--green-dim); color: var(--green-text); }
+.cat-cn { background: var(--blue-dim); color: var(--blue-text); }
+.cat-os { background: var(--amber-dim); color: #92400E; }
+.cat-sql { background: #D1FAE5; color: #065F46; }
+.cat-oop { background: var(--purple-dim); color: var(--purple); }
+.cat-cpp { background: var(--blue-dim); color: var(--blue-text); }
+.cat-apt { background: var(--amber-dim); color: #92400E; }
+.cat-sd { background: var(--red-dim); color: #991B1B; }
+.iq-company {
+  font-size: 10px;
+  color: var(--text3);
+  font-family: var(--mono);
+}
+.iq-question { font-size: 12.5px; color: var(--text); line-height: 1.5; }
+.iq-tick {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+  transition: all .12s;
+}
+.iq-item.answered .iq-tick { background: var(--green); border-color: var(--green); }
+.iq-tick svg {
+  display: none;
+  width: 9px;
+  height: 9px;
+  stroke: #fff;
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.iq-item.answered .iq-tick svg { display: block; }
+
+.topic-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+.topic-prog-bar {
+  flex: 1;
+  height: 4px;
+  background: var(--border);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.topic-prog-bar-fill {
+  height: 100%;
+  background: var(--green);
+  border-radius: 99px;
+  transition: width .3s;
+}
+.topic-prog-text {
+  font-size: 11px;
+  color: var(--text3);
+  font-family: var(--mono);
+  white-space: nowrap;
+}
+.btn-mark-complete {
+  padding: 9px 18px;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: var(--font);
+  transition: all .1s;
+  background: var(--blue);
+  color: #fff;
+}
+.btn-mark-complete:hover { background: var(--blue-text); }
+.btn-mark-complete.is-done { background: var(--green); }
+.btn-mark-complete.is-done:hover { background: var(--green-text); }
+
+/* ═══════════════════════════════════════════════
+   MILESTONE VIEW
+═══════════════════════════════════════════════ */
+.milestone-list { display: flex; flex-direction: column; gap: 16px; }
+.milestone-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.milestone-card-head {
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.milestone-phase-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--text3);
+  font-family: var(--mono);
+  margin-bottom: 5px;
+}
+.milestone-card-title { font-size: 15px; font-weight: 700; letter-spacing: -.01em; color: var(--text); }
+.milestone-card-desc { font-size: 12.5px; color: var(--text2); margin-top: 5px; line-height: 1.6; }
+.milestone-status-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+.milestone-status-chip {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-family: var(--mono);
+}
+.status-locked { background: var(--surface2); color: var(--text3); }
+.status-available { background: var(--blue-dim); color: var(--blue-text); }
+.status-done { background: var(--green-dim); color: var(--green-text); }
+.milestone-unlock-hint { font-size: 11px; color: var(--text3); }
+
+.milestone-sections { padding: 18px 22px; display: flex; flex-direction: column; gap: 14px; }
+.milestone-section-card {
+  background: var(--bg);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+.milestone-section-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  margin-bottom: 10px;
+}
+.milestone-q-list { display: flex; flex-direction: column; gap: 6px; }
+.milestone-q {
+  font-size: 12.5px;
+  color: var(--text);
+  line-height: 1.5;
+  padding: 7px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.milestone-q-num {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--blue);
+  min-width: 18px;
+  margin-top: 2px;
+  font-weight: 600;
+}
+.milestone-score-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 22px;
+  border-top: 1px solid var(--border-soft);
+  background: var(--bg);
+}
+.score-label { font-size: 12px; color: var(--text2); }
+.score-input {
+  width: 80px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-family: var(--mono);
+  background: var(--surface);
+  color: var(--text);
+  outline: none;
+}
+.score-input:focus { border-color: var(--blue); }
+.score-max { font-size: 12px; color: var(--text3); font-family: var(--mono); }
+.btn-save-score {
+  padding: 6px 14px;
+  background: var(--blue);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: var(--font);
+}
+.score-display {
+  font-size: 12px;
+  font-family: var(--mono);
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 99px;
+}
+.score-hi { background: var(--green-dim); color: var(--green-text); }
+.score-mid { background: var(--amber-dim); color: #92400E; }
+.score-lo { background: var(--red-dim); color: var(--red); }
+
+/* ═══════════════════════════════════════════════
+   REVIEW VIEW
+═══════════════════════════════════════════════ */
+.review-filters { display: flex; gap: 6px; margin-bottom: 18px; flex-wrap: wrap; }
+.review-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.review-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: border-color .1s;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.review-card:hover { border-color: #CBD5E1; }
+.review-card.reviewed { border-color: #86efac; background: #FAFFFE; }
+.review-card-meta { display: flex; align-items: center; gap: 8px; }
+.review-card-q { font-size: 12.5px; color: var(--text); line-height: 1.5; }
+.review-card-co { font-size: 10px; color: var(--text3); font-family: var(--mono); margin-top: 2px; }
+.review-tick {
+  margin-left: auto;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all .12s;
+}
+.review-card.reviewed .review-tick { background: var(--green); border-color: var(--green); }
+.review-tick svg {
+  display: none;
+  width: 9px; height: 9px;
+  stroke: #fff; fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.review-card.reviewed .review-tick svg { display: block; }
+
+/* ═══════════════════════════════════════════════
+   HISTORY VIEW
+═══════════════════════════════════════════════ */
+.history-grid {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 20px;
+  align-items: start;
+}
+.history-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.hist-stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-sm);
+}
+.hist-val {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -.03em;
+  font-family: var(--mono);
+  line-height: 1;
+}
+.hist-label { font-size: 11px; color: var(--text3); margin-top: 3px; }
+.hist-bar { height: 3px; background: var(--border); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+.hist-bar-fill { height: 100%; border-radius: 99px; transition: width .4s; }
+
+.feed-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+}
+.feed-title { font-size: 12px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 14px; }
+.feed-list { display: flex; flex-direction: column; gap: 0; }
+.feed-entry {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border-soft);
+}
+.feed-entry:last-child { border-bottom: none; }
+.feed-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 5px;
+}
+.feed-body { flex: 1; min-width: 0; }
+.feed-note { font-size: 12.5px; color: var(--text); line-height: 1.4; }
+.feed-meta { font-size: 11px; color: var(--text3); margin-top: 3px; font-family: var(--mono); }
+.feed-tag {
+  font-size: 10px;
+  font-weight: 600;
+  font-family: var(--mono);
+  padding: 2px 8px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.feed-good { background: var(--green-dim); color: var(--green-text); }
+.feed-ok { background: var(--amber-dim); color: #92400E; }
+.feed-bad { background: var(--red-dim); color: var(--red); }
+
+/* Export section */
+.export-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+}
+.export-title { font-size: 12px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 8px; }
+.export-desc { font-size: 12px; color: var(--text3); margin-bottom: 14px; line-height: 1.6; }
+.export-actions { display: flex; flex-direction: column; gap: 6px; }
+.btn-export {
+  width: 100%;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text2);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: var(--font);
+  transition: all .1s;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-export:hover { border-color: var(--text3); color: var(--text); }
+.btn-export svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ═══════════════════════════════════════════════
+   COMPANIES VIEW
+═══════════════════════════════════════════════ */
+.company-grid { display: flex; flex-direction: column; gap: 16px; }
+.co-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  box-shadow: var(--shadow-sm);
+}
+.co-card-head { margin-bottom: 14px; }
+.co-card-name { font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
+.co-card-meta { font-size: 12px; color: var(--text2); margin-top: 3px; }
+.co-tag-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.co-tag { font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 500; }
+.rounds-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.round-block {
+  background: var(--bg);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+}
+.round-num { font-family: var(--mono); font-size: 10px; color: var(--text3); margin-bottom: 3px; font-weight: 500; }
+.round-title-txt { font-size: 12.5px; font-weight: 600; margin-bottom: 8px; }
+.round-item {
+  font-size: 12px;
+  color: var(--text2);
+  padding: 3px 0;
+  border-bottom: 1px solid var(--border-soft);
+  line-height: 1.5;
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+.round-item:last-child { border-bottom: none; }
+.round-arrow { color: var(--blue); flex-shrink: 0; font-size: 11px; margin-top: 1px; }
+.co-tip {
+  margin-top: 14px;
+  background: #EFF6FF;
+  border-left: 3px solid var(--blue);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 10px 14px;
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.7;
+}
+
+/* ═══════════════════════════════════════════════
+   EMPTY & UTILITY
+═══════════════════════════════════════════════ */
+.empty-state {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--text3);
+  font-size: 13px;
+}
+.view-head {
+  margin-bottom: 20px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.view-head-text h1 { font-size: 18px; font-weight: 700; letter-spacing: -.02em; }
+.view-head-text p { font-size: 13px; color: var(--text2); margin-top: 3px; }
+
+/* Notification toast */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--text);
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: var(--shadow-md);
+  z-index: 100;
+  transition: transform .25s cubic-bezier(.34,1.4,.64,1), opacity .25s;
+  opacity: 0;
+  white-space: nowrap;
+}
+.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+
+/* SVG ring */
+.ring-bg { fill: none; stroke: var(--border); }
+.ring-fill { fill: none; stroke: var(--blue); stroke-linecap: round; transform: rotate(-90deg); transform-origin: center; transition: stroke-dashoffset .5s ease; }
+.ring-text { font-family: var(--mono); font-weight: 700; fill: var(--text); font-size: 11px; }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ═══ SIDEBAR ═══ -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-name">Placement OS</div>
+      <div class="brand-sub">Amrita Chennai · 2026</div>
+    </div>
+
+    <div class="nav-group">
+      <span class="nav-label">Workspace</span>
+      <button class="nav-item active" onclick="nav('dashboard')">
+        <svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
+        Dashboard
+      </button>
+      <button class="nav-item" onclick="nav('topics')">
+        <svg viewBox="0 0 16 16"><path d="M3 4h10M3 8h10M3 12h7"/></svg>
+        Topics
+        <span class="nav-badge" id="nb-topics">14</span>
+      </button>
+      <button class="nav-item" onclick="nav('milestones')">
+        <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg>
+        Milestones
+        <span class="nav-badge" id="nb-milestones">3</span>
+      </button>
+      <button class="nav-item" onclick="nav('review')">
+        <svg viewBox="0 0 16 16"><path d="M8 2a6 6 0 100 12A6 6 0 008 2z"/><path d="M8 6v4M8 10h.01"/></svg>
+        Review
+        <span class="nav-badge" id="nb-review">—</span>
+      </button>
+    </div>
+
+    <div class="nav-group">
+      <span class="nav-label">Reference</span>
+      <button class="nav-item" onclick="nav('companies')">
+        <svg viewBox="0 0 16 16"><rect x="2" y="7" width="12" height="7" rx="1"/><path d="M5 7V5a3 3 0 016 0v2"/></svg>
+        Companies
+      </button>
+      <button class="nav-item" onclick="nav('history')">
+        <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg>
+        Activity
+      </button>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="progress-summary">
+        <strong id="sf-done">0</strong> of <strong id="sf-total">14</strong> topics done
+      </div>
+      <div class="sidebar-prog">
+        <div class="sidebar-prog-fill" id="sf-bar" style="width:0%"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ═══ HEADER ═══ -->
+  <header class="header">
+    <div class="header-title" id="header-title">Dashboard</div>
+    <div class="header-meta" id="header-date"></div>
+    <div class="header-actions">
+      <button class="btn-sm" onclick="exportData()">
+        <svg viewBox="0 0 12 12"><path d="M6 1v6M3 5l3 3 3-3M1 9v1a1 1 0 001 1h8a1 1 0 001-1V9"/></svg>
+        Export
+      </button>
+      <button class="btn-sm" onclick="importData()">
+        <svg viewBox="0 0 12 12"><path d="M6 8V2M3 4L6 1l3 3M1 9v1a1 1 0 001 1h8a1 1 0 001-1V9"/></svg>
+        Import
+      </button>
+    </div>
+  </header>
+
+  <!-- ═══ MAIN ═══ -->
+  <main class="main">
+
+    <!-- ── DASHBOARD ── -->
+    <div class="view active" id="view-dashboard">
+      <div class="dash-grid">
+        <div class="dash-left">
+          <div class="stats-row">
+            <div class="stat-card">
+              <div class="stat-val c-blue" id="st-problems">0</div>
+              <div class="stat-label">Problems solved</div>
+              <div class="stat-sub" id="st-problems-sub">target: 60</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-val c-green" id="st-topics">0/14</div>
+              <div class="stat-label">Topics complete</div>
+              <div class="stat-sub" id="st-topics-sub">0% done</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-val c-amber" id="st-hours">0h</div>
+              <div class="stat-label">Hours logged</div>
+              <div class="stat-sub" id="st-sessions-sub">0 sessions</div>
+            </div>
+          </div>
+
+          <!-- Focus strip -->
+          <div class="focus-strip" id="focus-strip">
+            <div class="focus-strip-head">
+              <div>
+                <div class="focus-eyebrow" id="focus-eyebrow">Current focus</div>
+                <div class="focus-title" id="focus-title">Loading…</div>
+                <div class="focus-sub" id="focus-sub"></div>
+              </div>
+              <svg class="focus-progress-ring" viewBox="0 0 52 52">
+                <circle class="ring-bg" cx="26" cy="26" r="22" stroke-width="3"/>
+                <circle class="ring-fill" cx="26" cy="26" r="22" stroke-width="3" id="ring-fill" stroke-dasharray="138.23" stroke-dashoffset="138.23"/>
+                <text class="ring-text" x="26" y="30" text-anchor="middle" id="ring-text">0%</text>
+              </svg>
+            </div>
+            <div class="focus-body" id="focus-body">
+              <!-- Populated by JS -->
+            </div>
+            <div id="focus-target-area"></div>
+            <div class="focus-actions">
+              <button class="btn-complete" id="focus-complete-btn" onclick="focusMarkComplete()">Mark Complete & Log</button>
+              <button class="btn-skip" onclick="focusNext()">Next topic →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-right">
+          <!-- Phase progress -->
+          <div class="phase-card">
+            <div class="phase-card-title">Phase progress</div>
+            <div id="phase-rows"><!-- JS --></div>
+          </div>
+
+          <!-- Quick log -->
+          <div class="log-card">
+            <div class="log-card-title">Log session</div>
+            <div class="log-form">
+              <div class="log-row">
+                <div class="log-field">
+                  <label>Problems solved</label>
+                  <input class="log-input" type="number" id="l-probs" placeholder="0" min="0">
+                </div>
+                <div class="log-field">
+                  <label>Hours</label>
+                  <input class="log-input" type="number" id="l-hrs" step="0.5" placeholder="0" min="0">
+                </div>
+              </div>
+              <div class="log-field">
+                <label>Notes (optional)</label>
+                <textarea class="log-textarea" id="l-notes" placeholder="What did you work on?"></textarea>
+              </div>
+              <div class="log-field">
+                <label>Session quality</label>
+                <div class="quality-select">
+                  <button class="q-btn" id="q-good" onclick="setQuality('good')">Focused</button>
+                  <button class="q-btn" id="q-ok" onclick="setQuality('ok')">Okay</button>
+                  <button class="q-btn" id="q-bad" onclick="setQuality('bad')">Distracted</button>
+                </div>
+              </div>
+              <button class="btn-log" onclick="submitLog()">Save session</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TOPICS ── -->
+    <div class="view" id="view-topics">
+      <div class="view-head">
+        <div class="view-head-text">
+          <h1>Topics</h1>
+          <p>Work at your own pace. Check off tasks as you go.</p>
+        </div>
+      </div>
+      <div class="topics-filter" id="topics-filter">
+        <button class="filter-btn active" onclick="filterTopics('all', this)">All <span class="filter-count" id="fc-all"></span></button>
+        <button class="filter-btn" onclick="filterTopics('pending', this)">Pending</button>
+        <button class="filter-btn" onclick="filterTopics('done', this)">Done</button>
+        <button class="filter-btn" onclick="filterTopics('dsa', this)">DSA</button>
+        <button class="filter-btn" onclick="filterTopics('cs', this)">CS Core</button>
+        <button class="filter-btn" onclick="filterTopics('apt', this)">Aptitude</button>
+      </div>
+      <div class="topic-list" id="topic-list"><!-- JS --></div>
+    </div>
+
+    <!-- ── MILESTONES ── -->
+    <div class="view" id="view-milestones">
+      <div class="view-head">
+        <div class="view-head-text">
+          <h1>Milestones</h1>
+          <p>End-of-phase assessments. Unlock each by completing all blocks in a phase.</p>
+        </div>
+      </div>
+      <div class="milestone-list" id="milestone-list"><!-- JS --></div>
+    </div>
+
+    <!-- ── REVIEW ── -->
+    <div class="view" id="view-review">
+      <div class="view-head">
+        <div class="view-head-text">
+          <h1>Interview Review</h1>
+          <p>All key questions from every topic. Mark reviewed when you can answer confidently.</p>
+        </div>
+      </div>
+      <div class="review-filters" id="review-filters">
+        <button class="filter-btn active" onclick="filterReview('all', this)">All</button>
+        <button class="filter-btn" onclick="filterReview('pending', this)">Pending</button>
+        <button class="filter-btn" onclick="filterReview('reviewed', this)">Reviewed</button>
+        <button class="filter-btn" onclick="filterReview('dsa', this)">DSA</button>
+        <button class="filter-btn" onclick="filterReview('os', this)">OS</button>
+        <button class="filter-btn" onclick="filterReview('sql', this)">SQL</button>
+        <button class="filter-btn" onclick="filterReview('cn', this)">CN</button>
+        <button class="filter-btn" onclick="filterReview('oop', this)">OOP</button>
+        <button class="filter-btn" onclick="filterReview('apt', this)">APT</button>
+      </div>
+      <div class="review-grid" id="review-grid"><!-- JS --></div>
+    </div>
+
+    <!-- ── COMPANIES ── -->
+    <div class="view" id="view-companies">
+      <div class="view-head">
+        <div class="view-head-text">
+          <h1>Company Profiles</h1>
+          <p>Interview structure and preparation notes by company tier.</p>
+        </div>
+      </div>
+      <div class="company-grid" id="company-grid"><!-- JS --></div>
+    </div>
+
+    <!-- ── HISTORY ── -->
+    <div class="view" id="view-history">
+      <div class="view-head">
+        <div class="view-head-text">
+          <h1>Activity</h1>
+          <p>All logged sessions and cumulative progress.</p>
+        </div>
+      </div>
+      <div class="history-grid">
+        <div>
+          <div class="history-stats" id="hist-stats"><!-- JS --></div>
+          <div class="feed-section">
+            <div class="feed-title">Session log</div>
+            <div class="feed-list" id="feed-list"><div class="empty-state">No sessions logged yet.</div></div>
+          </div>
+        </div>
+        <div>
+          <div class="export-card">
+            <div class="export-title">Data</div>
+            <div class="export-desc">Export your progress to JSON and reimport on any device. Data is stored locally in your browser.</div>
+            <div class="export-actions">
+              <button class="btn-export" onclick="exportData()">
+                <svg viewBox="0 0 13 13"><path d="M6.5 1v7M3.5 5.5L6.5 9l3-3.5M1 10v1.5a.5.5 0 00.5.5h10a.5.5 0 00.5-.5V10"/></svg>
+                Export progress as JSON
+              </button>
+              <button class="btn-export" onclick="importData()">
+                <svg viewBox="0 0 13 13"><path d="M6.5 9V2M3.5 4.5L6.5 1l3 3.5M1 10v1.5a.5.5 0 00.5.5h10a.5.5 0 00.5-.5V10"/></svg>
+                Import from JSON file
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   DATA — PLACEMENT CURRICULUM
+   Milestone-based, topic-indexed, not day-based.
+═══════════════════════════════════════════════════════════════ */
+const PHASES = [
+  {
+    id: 'p1',
+    label: 'Phase 1',
+    title: 'Foundations',
+    subtitle: 'C++, OOP, DSA Basics, Aptitude Core',
+    topics: [
+      {
+        id: 'b1', phase: 'p1',
+        title: 'C++ Essentials & OOP',
+        tags: ['cpp'],
+        slots: [
+          { name: 'C++ Core', time: '3–4 hrs', tasks: [
+            'Variables, data types, operators — write from memory',
+            'Arrays, strings, pointers — pointer arithmetic, & vs *',
+            'Functions: pass-by-value vs pass-by-reference — code both',
+            'Classes and objects — write a class with constructor and destructor',
+            'The 4 pillars of OOP — write a 1-sentence + 1-code-line example for each',
+            'Inheritance: single, multiple — write code for each',
+            'Virtual functions and polymorphism — dynamic dispatch example',
+            'STL: vector, map, stack, queue — write 2 operations for each from memory',
+          ]},
+          { name: 'Aptitude', time: '1.5 hrs', tasks: [
+            'IndiaBix → Numbers: 20 questions',
+            'IndiaBix → Percentages: 20 questions',
+            'IndiaBix → Profit & Loss: 20 questions',
+          ]},
+          { name: 'Industry Skill', time: '30 min', tasks: [
+            'Git: init, add, commit, push, pull, merge, rebase — write what each does',
+            'GitHub: what is a PR? What is a fork?',
+            'Write a .gitignore for a C++ project from memory',
+          ]},
+        ],
+        target: 'All 4 OOP pillars coded from memory. STL operations working without reference.',
+        warn: '',
+        qs: [
+          { q: 'What is a virtual function? Write an Animal/Dog polymorphism example.', cat: 'oop', co: 'Cisco' },
+          { q: 'Difference between pass-by-value and pass-by-reference. When would you use each?', cat: 'cpp', co: 'Bosch' },
+          { q: 'What are the 4 pillars of OOP? Give a one-line real-world example for each.', cat: 'oop', co: 'Infosys' },
+        ]
+      },
+      {
+        id: 'b2', phase: 'p1',
+        title: 'Arrays, Sorting & Complexity',
+        tags: ['dsa'],
+        slots: [
+          { name: 'DSA', time: '3 hrs', tasks: [
+            'SOLVE: LeetCode #1 Two Sum (brute force + hashmap — both ways)',
+            'SOLVE: LeetCode #26 Remove Duplicates from Sorted Array',
+            'SOLVE: LeetCode #217 Contains Duplicate',
+            'Sorting: Bubble, Selection, Insertion — implement all 3 from scratch',
+            'Merge Sort and Quick Sort — implement and trace through an example',
+            'Time complexity: O(1), O(log n), O(n), O(n log n), O(n²) — write what each means',
+            'SOLVE: LeetCode #56 Merge Intervals',
+          ]},
+          { name: 'Aptitude', time: '1.5 hrs', tasks: [
+            'IndiaBix → Ratio & Proportion: 20 questions',
+            'IndiaBix → Time & Work: 20 questions',
+            'IndiaBix → Speed, Distance & Time: 20 questions',
+          ]},
+          { name: 'Industry Skill', time: '30 min', tasks: [
+            'What is Linux? Name 5 commonly used terminal commands with what they do',
+            'chmod, grep, find, ps, top — write an example command for each',
+          ]},
+        ],
+        target: 'All 3 LC problems solved. Sorting algorithms implemented without reference. O() notation memorized.',
+        warn: '',
+        qs: [
+          { q: 'Two Sum using HashMap — explain the O(n) trade-off vs brute force O(n²).', cat: 'dsa', co: 'Amazon' },
+          { q: 'What is the time complexity of Merge Sort? Why is it O(n log n)?', cat: 'dsa', co: '12+ LPA Tier' },
+          { q: 'A can do work in 12 days, B in 15 days. How many days together?', cat: 'apt', co: 'TCS NQT' },
+        ]
+      },
+      {
+        id: 'b3', phase: 'p1',
+        title: 'Stacks, Queues & Hashing',
+        tags: ['dsa'],
+        slots: [
+          { name: 'DSA', time: '3 hrs', tasks: [
+            'Implement a stack using array from scratch — push, pop, peek',
+            'SOLVE: LeetCode #20 Valid Parentheses (use a stack)',
+            'SOLVE: LeetCode #155 Min Stack',
+            'Implement a queue using two stacks',
+            'HashMap: internal structure — what is a hash collision? How is it handled?',
+            'SOLVE: LeetCode #387 First Unique Character in String',
+          ]},
+          { name: 'Aptitude', time: '1 hr', tasks: [
+            'IndiaBix → Simple & Compound Interest: 20 questions',
+            'IndiaBix → Mixtures & Alligation: 15 questions',
+          ]},
+          { name: 'Industry Skill', time: '30 min', tasks: [
+            'Docker: what is a container? Difference between container and VM?',
+            'What does a Dockerfile do? Write a minimal Node.js Dockerfile',
+          ]},
+        ],
+        target: 'Stack implemented from scratch. Valid Parentheses solved before looking up the solution.',
+        warn: '',
+        qs: [
+          { q: 'What is a stack? Name a real-world use case for it.', cat: 'dsa', co: 'Infosys' },
+          { q: 'How does a HashMap handle collisions? What is chaining vs open addressing?', cat: 'dsa', co: 'SAP' },
+          { q: 'What is Docker, and why is it useful for deploying applications?', cat: 'sd', co: 'Wipro' },
+        ]
+      },
+      {
+        id: 'b4', phase: 'p1',
+        title: 'CS Theory Primer',
+        tags: ['cs'],
+        slots: [
+          { name: 'CS Core', time: '2.5 hrs', tasks: [
+            'OS: What is an operating system? List its core functions',
+            'Process vs Thread — write the key differences in a table',
+            'Memory: stack vs heap — how does each work? Which holds local variables?',
+            'What is a deadlock? Name all 4 conditions (ME, HW, NP, CW)',
+            'CN: OSI model — name all 7 layers in order and one sentence for each',
+            'TCP vs UDP — when to use each? Name 2 apps for each',
+            'What is HTTP? Difference between GET and POST?',
+          ]},
+          { name: 'Aptitude', time: '1 hr', tasks: [
+            'IndiaBix → Permutations & Combinations: 20 questions',
+            'IndiaBix → Probability: 20 questions',
+          ]},
+        ],
+        target: 'All 7 OSI layers from memory. 4 deadlock conditions. TCP vs UDP explained out loud.',
+        warn: 'CS Core loses students 10+ marks in OAs. Knowing it vs articulating it are different — speak every answer out loud.',
+        qs: [
+          { q: 'What is the difference between a process and a thread?', cat: 'os', co: 'Cisco' },
+          { q: 'List the 7 OSI layers in order (application to physical). What does each do?', cat: 'cn', co: 'Arista' },
+          { q: 'What is TCP\'s 3-way handshake? Why does it exist?', cat: 'cn', co: 'Cisco' },
+        ]
+      },
+      {
+        id: 'b5', phase: 'p1',
+        title: 'Mock OA #1 — Phase 1 Readiness',
+        tags: ['apt'],
+        slots: [
+          { name: 'Mock Assessment', time: '3 hrs', tasks: [
+            'PrepInsta full mock: 80 questions, 90 minutes — no phone, no breaks',
+            'After: calculate section-wise accuracy % (Quant / Reasoning / Verbal / DI)',
+            'List every wrong topic — commit to 20 more questions on each before Phase 2',
+            'DSA cold solve: Write Two Sum + Valid Parentheses from memory — no hints',
+          ]},
+        ],
+        target: 'Full mock completed under exam conditions. Section-wise accuracy recorded. Weak topics identified.',
+        warn: 'This is a diagnostic, not a performance test. Be honest about which topics you struggled with.',
+        qs: [
+          { q: 'What is your weakest aptitude topic right now? How will you fix it?', cat: 'apt', co: 'All companies' },
+        ]
+      },
+    ],
+    milestone: {
+      title: 'Phase 1 Milestone Test',
+      desc: 'C++ / OOP, DSA basics (arrays, stacks, queues, hashing), Aptitude (Numbers, Percentages, P&L, Ratio, Time & Work, SI/CI, P&C, Probability), OS / CN intro.',
+      sections: [
+        {
+          label: 'DSA / C++ — solve out loud or on paper',
+          qs: [
+            'Write swap using pointers in C++. Explain what & and * do.',
+            'What is a virtual function? Write an Animal base class and Dog/Cat derived class.',
+            'Solve Two Sum using unordered_map. State O(n) time complexity.',
+            'Solve Valid Parentheses using a stack. Trace through the input "([])".',
+            'What is the difference between stack and queue? Name a real-world use case for each.',
+          ]
+        },
+        {
+          label: 'Aptitude — 40 mixed questions, 40 minutes (IndiaBix)',
+          qs: [
+            'Number System + Divisibility: Q1–Q10 (indiabix.com/aptitude/numbers)',
+            'Percentages: Q1–Q10 (indiabix.com/aptitude/percentage)',
+            'Profit & Loss: Q1–Q10 (indiabix.com/aptitude/profit-and-loss)',
+            'Ratio & Proportion: Q1–Q5 + Time & Work: Q1–Q5',
+          ]
+        },
+        {
+          label: 'CS Theory — answer in 1–2 sentences each',
+          qs: [
+            'What are the 4 pillars of OOP? Give a one-line example for each.',
+            'What is the difference between pass-by-value and pass-by-reference?',
+            'What is a constructor? What happens if you don\'t write one?',
+            'What is Docker and why do developers use it?',
+            'What is a REST API? What does HTTP GET do vs POST?',
+          ]
+        }
+      ]
+    }
+  },
+  {
+    id: 'p2',
+    label: 'Phase 2',
+    title: 'DSA Core Patterns',
+    subtitle: 'Arrays → LL → Trees → Graphs — patterns in 90% of OAs',
+    topics: [
+      {
+        id: 'b6', phase: 'p2',
+        title: 'Sliding Window, Prefix Sum & Two Pointers',
+        tags: ['dsa'],
+        slots: [
+          { name: 'DSA Patterns', time: '3–4 hrs', tasks: [
+            'Sliding window (fixed size): max sum subarray of size k — template',
+            'Sliding window (variable size): shortest subarray with sum ≥ target',
+            'Prefix sum: range sum query — implement and explain the trick',
+            'Kadane\'s algorithm: max subarray — implement from scratch, trace through [-2,1,-3,4,-1,2,1,-5,4]',
+            'SOLVE: LeetCode #53 Maximum Subarray',
+            'SOLVE: LeetCode #121 Best Time to Buy and Sell Stock',
+            'Two pointers on sorted array: SOLVE LeetCode #167 Two Sum II',
+          ]},
+          { name: 'Aptitude', time: '1 hr', tasks: [
+            'IndiaBix → Probability: 20 questions',
+            'P(at least 1) = 1 − P(none) — apply to 5 "at least" problems',
+          ]},
+          { name: 'Industry Skill', time: '30 min', tasks: [
+            'What is SQL? Fireship 100 seconds',
+            'SELECT, WHERE, JOIN, GROUP BY — write what each does in one line',
+            'Try sqlzoo.net — Tutorial sections 1 and 2',
+          ]},
+        ],
+        target: 'All 3 LC problems solved. Write your APPROACH in comments before writing code — this is the interview habit.',
+        warn: '',
+        qs: [
+          { q: 'Solve Maximum Subarray using Kadane\'s. State why it works (optimal substructure).', cat: 'dsa', co: '12+ LPA Tier' },
+          { q: 'Explain the sliding window pattern. When does it apply vs two pointers?', cat: 'dsa', co: 'Amazon' },
+          { q: '2 dice are thrown. P(sum > 9) = ?', cat: 'apt', co: 'Infosys' },
+        ]
+      },
+      {
+        id: 'b7', phase: 'p2',
+        title: 'Strings, Hashing & Binary Search',
+        tags: ['dsa'],
+        slots: [
+          { name: 'DSA', time: '3–4 hrs', tasks: [
+            'Anagram check using frequency map — implement from scratch',
+            'SOLVE: LeetCode #242 Valid Anagram',
+            'SOLVE: LeetCode #3 Longest Substring Without Repeating Characters',
+            'SOLVE: LeetCode #151 Reverse Words in a String',
+            'Binary search template — write from memory, no reference',
+            'SOLVE: LeetCode #704 Binary Search',
+            'SOLVE: LeetCode #153 Find Min in Rotated Sorted Array',
+          ]},
+          { name: 'Aptitude', time: '1 hr', tasks: [
+            'IndiaBix → SI & CI: 20 questions',
+            'CI-SI difference for 2 years: D = P(r/100)² — memorize and apply',
+            'IndiaBix → Logical Reasoning → Seating Arrangement: 2 full sets, diagram first, 8 min each',
+          ]},
+          { name: 'Industry Skill', time: '30 min', tasks: [
+            'TypeScript vs JavaScript — write the key reason for using TS in one sentence',
+            'What is Node.js? Fireship 100 seconds',
+            'JS event loop: write a 2-sentence explanation — asked in every Node.js interview',
+          ]},
+        ],
+        target: 'All 5 LC problems. Binary search template memorized — write it cold on paper right now.',
+        warn: 'Binary search is applied disguised in many problems. Know Koko Eating Bananas — binary search on the answer, not the array.',
+        qs: [
+          { q: 'Valid Anagram — solve without sorting. What is the O(n) space trade-off?', cat: 'dsa', co: 'SAP' },
+          { q: 'Binary search on a rotated sorted array — how does the mid check change?', cat: 'dsa', co: 'Oracle' },
+          { q: 'Find CI on Rs 10000 at 10% for 2 years. What is the extra vs SI?', cat: 'apt', co: 'Wipro' },
+        ]
+      },
+      {
+        id: 'b8', phase: 'p2',
+        title: 'Linked Lists — Build & Manipulate',
+        tags: ['dsa'],
+        slots: [
+          { name: 'DSA', time: '3–4 hrs', tasks: [
+            'Implement singly linked list from scratch: Node struct, insert at head, insert at tail, display',
+            'Reverse a linked list — iterative FIRST, then recursive',
+            'Floyd\'s cycle detection algorithm — implement and write WHY it works',
+            'SOLVE: LeetCode #206 Reverse Linked List',
+            'SOLVE: LeetCode #141 Linked List Cycle',
+            'SOLVE: LeetCode #21 Merge Two Sorted Lists',
+            'SOLVE: LeetCode #876 Middle of Linked List',
+          ]},
+          { name: 'Aptitude', time: '1 hr', tasks: [
+            'IndiaBix → Coding-Decoding: 20 questions',
+            'Syllogisms: 15 questions — draw a Venn diagram for every single one',
+            'Blood Relations: 10 questions — draw the family tree, never solve in your head',
+          ]},
+          { name: 'Industry Skill', time: '30 min', tasks: [
+            'What is MongoDB? Fireship 100 seconds',
+            'SQL vs NoSQL — write 2 scenarios where you would pick each',
+          ]},
+        ],
+        target: 'Linked list built from scratch BEFORE touching LeetCode. All 4 LC problems solved.',
+        warn: 'Implement the linked list yourself first. Students who skip this step cannot explain it in interviews.',
+        qs: [
+          { q: 'Implement Floyd\'s cycle detection. Why do fast and slow pointers meet?', cat: 'dsa', co: 'Cisco' },
+          { q: 'Time complexity of reversing a linked list iteratively vs recursively?', cat: 'dsa', co: 'Bosch' },
+          { q: 'A is B\'s son. B is C\'s mother. What is C to A?', cat: 'apt', co: 'TCS NQT' },
+        ]
+      },
+      {
+        id: 'b9', phase: 'p2',
+        title: 'Recursion, Backtracking & Trees',
+        tags: ['dsa'],
+        slots: [
+          { name: 'DSA', time: '4 hrs', tasks: [
+            'Draw the call tree for fibonacci(4) on paper FIRST',
+            'SOLVE: LeetCode #78 Subsets (draw tree before coding)',
+            'SOLVE: LeetCode #46 Permutations',
+            'SOLVE: LeetCode #39 Combination Sum',
+            'Build BST from scratch: insert, inorder traversal',
+            'BFS traversal using queue — level-by-level',
+            'DFS traversals: preorder, inorder, postorder — implement all 3',
+            'SOLVE: LeetCode #104 Max Depth of Binary Tree',
+            'SOLVE: LeetCode #226 Invert Binary Tree',
+          ]},
+          { name: 'Aptitude', time: '1 hr', tasks: [
+            'IndiaBix → Direction Sense: 15 questions — draw the path for every question',
+            'Data Interpretation: 1 table-based set (5 questions), target under 7 min',
+            'IndiaBix → P&C: 15 questions — ask "arrangement or selection?" before each',
+          ]},
+          { name: 'Industry Skill', time: '30 min', tasks: [
+            'AWS basics: EC2, S3, Lambda, RDS, API Gateway — one sentence for each',
+            'Serverless computing — why is Lambda trending? Write 2 sentences',
+          ]},
+        ],
+        target: 'Subsets recursion tree drawn on paper before coding. BST built from scratch. All problems solved.',
+        warn: 'Backtracking feels like magic until you draw the tree. This is non-negotiable — always draw first.',
+        qs: [
+          { q: 'Draw the recursion tree for subsets of [1,2,3]. How many total nodes?', cat: 'dsa', co: '12+ LPA Tier' },
+          { q: 'Inorder traversal of a BST gives sorted output — why? Prove it briefly.', cat: 'dsa', co: 'Oracle' },
+          { q: 'A man walks 5 km North, 3 km East, 5 km South. Distance from start?', cat: 'apt', co: 'Infosys' },
+        ]
+      },
+      {
+        id: 'b10', phase: 'p2',
+        title: 'Trees Medium, Graphs & Topological Sort',
+        tags: ['dsa'],
+        slots: [
+          { name: 'DSA', time: '4 hrs', tasks: [
+            'SOLVE: LeetCode #102 Binary Tree Level Order Traversal',
+            'SOLVE: LeetCode #98 Validate BST',
+            'SOLVE: LeetCode #235 LCA of BST — explain approach out loud',
+            'Graph representation: adjacency list in C++',
+            'BFS on graph: shortest path in unweighted graph',
+            'DFS on graph: connected components',
+            'SOLVE: LeetCode #200 Number of Islands (DFS on 2D grid)',
+            'Topological sort: Kahn\'s algorithm (BFS-based)',
+            'SOLVE: LeetCode #207 Course Schedule (topological sort)',
+          ]},
+          { name: 'Aptitude', time: '1 hr', tasks: [
+            'Data Interpretation: 2 bar chart sets + 1 pie chart set, 7 min max each',
+            'Para jumbles: 10 questions — find the OPENING sentence first',
+            'Verbal RC: 1 passage (5 questions) — answer only from the passage',
+          ]},
+          { name: 'Industry Skill', time: '30 min', tasks: [
+            'Redis: what is it and why is it used?',
+            'Use cases: caching, session management, rate limiting — one sentence each',
+          ]},
+        ],
+        target: 'Number of Islands is a MUST — understand it as DFS on a 2D grid. LCA explained out loud.',
+        warn: 'Phase 2 checkpoint: you must have 35+ problems solved total at this point. Count them now.',
+        qs: [
+          { q: 'Number of Islands — explain how DFS works on a 2D grid. Complexity?', cat: 'dsa', co: 'Amazon' },
+          { q: 'Course Schedule — how does topological sort detect a cycle in a directed graph?', cat: 'dsa', co: '12+ LPA Tier' },
+          { q: 'LCA of BST — what property of BST makes this O(log n)?', cat: 'dsa', co: 'Oracle' },
+        ]
+      },
+    ],
+    milestone: {
+      title: 'Phase 2 Milestone Test',
+      desc: 'All DSA patterns (sliding window, two pointers, LL, recursion, backtracking, trees, graphs, topological sort), Aptitude (Probability, Logical Reasoning, DI, Verbal).',
+      sections: [
+        {
+          label: 'DSA — LeetCode contest mode, 90 min for 3 problems',
+          qs: [
+            'SOLVE: LeetCode #15 3Sum (Medium — two pointers)',
+            'SOLVE: LeetCode #875 Koko Eating Bananas (Medium — binary search on answer)',
+            'SOLVE: LeetCode #133 Clone Graph (Medium — BFS/DFS)',
+            'After each: write time and space complexity in your notes',
+          ]
+        },
+        {
+          label: 'Aptitude — 40 questions, 40 minutes (IndiaBix mixed)',
+          qs: [
+            'Probability: 10 questions',
+            'Seating Arrangement: 2 full sets (10 questions)',
+            'Blood Relations + Direction Sense: 10 questions',
+            'Data Interpretation: 10 questions (2 sets)',
+          ]
+        },
+        {
+          label: 'Theory — explain out loud, no notes',
+          qs: [
+            'Explain Floyd\'s cycle detection. Why does the math work?',
+            'What is topological sort? When would you use it in real software?',
+            'Difference between BFS and DFS — when do you prefer each?',
+            'Array vs linked list — time complexities for insert, delete, access?',
+          ]
+        }
+      ]
+    }
+  },
+  {
+    id: 'p3',
+    label: 'Phase 3',
+    title: 'Advanced DSA + CS Core',
+    subtitle: 'DP, Heaps, Tries + OS / DBMS / CN — what separates placed from unplaced',
+    topics: [
+      {
+        id: 'b11', phase: 'p3',
+        title: 'Dynamic Programming — 1D & Classic',
+        tags: ['dsa'],
+        slots: [
+          { name: 'DSA / DP', time: '4 hrs', tasks: [
+            'Memoization (top-down): recursion + HashMap cache — implement Fibonacci',
+            'Tabulation (bottom-up): build from base case — implement Fibonacci again',
+            'SOLVE: LeetCode #70 Climbing Stairs — BOTH ways (memo and tabulation)',
+            'SOLVE: LeetCode #198 House Robber (explain the recurrence relation out loud)',
+            'SOLVE: LeetCode #322 Coin Change',
+            'SOLVE: LeetCode #300 Longest Increasing Subsequence',
+            '0/1 Knapsack — implement from scratch, explain recurrence: dp[i][w] = max(exclude, include)',
+            'SOLVE: LeetCode #62 Unique Paths',
+          ]},
+          { name: 'Aptitude', time: '1 hr', tasks: [
+            'TCS NQT mock: Numerical Ability — 26 questions, 40 minutes (PrepInsta TCS NQT mock)',
+            'After: list every wrong topic — these are your targets tomorrow',
+            'Infosys-style mock: 15 questions, 25 minutes (PrepInsta)',
+          ]},
+          { name: 'Industry Skill', time: '30 min', tasks: [
+            'OS: process vs thread — write the key difference and how context switching works',
+            'Scheduling algorithms: FCFS, SJF, Round Robin — one sentence each',
+            'Deadlock: name and explain all 4 conditions (ME, HW, NP, CW)',
+          ]},
+        ],
+        target: 'Climbing Stairs solved BOTH ways. Coin Change and LIS are interview staples — know both inside-out. TCS mock 70%+.',
+        warn: 'DP panics most students. Climbing Stairs is the gateway — master it fully before moving on. Do NOT skip ahead to Hard DP.',
+        qs: [
+          { q: 'Solve Coin Change using tabulation. What is the recurrence relation?', cat: 'dsa', co: 'Amazon' },
+          { q: 'Solve LIS in O(n log n). What data structure makes this possible?', cat: 'dsa', co: '12+ LPA Tier' },
+          { q: 'What are the 4 conditions for deadlock? How can each be broken?', cat: 'os', co: 'Cisco' },
+        ]
+      },
+      {
+        id: 'b12', phase: 'p3',
+        title: 'Heaps, Tries & Hard Sliding Window',
+        tags: ['dsa'],
+        slots: [
+          { name: 'DSA', time: '4 hrs', tasks: [
+            'Min-heap vs max-heap — write the key difference and the C++ min-heap trick',
+            'priority_queue with custom comparator — write one working example',
+            'SOLVE: LeetCode #347 Top K Frequent Elements (use heap — must do without hints)',
+            'SOLVE: LeetCode #23 Merge K Sorted Lists (Hard — attempt fully)',
+            'Implement Trie from scratch: insert(), search(), startsWith() with TrieNode struct',
+            'SOLVE: LeetCode #208 Implement Trie',
+            'SOLVE: LeetCode #424 Longest Repeating Character Replacement (Medium)',
+            'SOLVE: LeetCode #76 Minimum Window Substring (Hard — draw window movement on paper FIRST)',
+          ]},
+          { name: 'Aptitude', time: '1 hr', tasks: [
+            'Speed drill: pick 7 aptitude topics, 10 questions each, 8 minutes max per topic',
+            'Track your time — note your 2 slowest topics',
+            'Do 20 more targeted questions on those 2 slow topics',
+          ]},
+          { name: 'Industry Skill', time: '30 min', tasks: [
+            'DBMS: normalization 1NF, 2NF, 3NF — 1-line definition and tiny example for each',
+            'ACID properties — what each letter stands for with a one-line real-world example',
+            'SQL from memory: write a query using JOIN, GROUP BY, HAVING, ORDER BY together',
+          ]},
+        ],
+        target: 'Top K Frequent Elements without hints. Minimum Window Substring — draw window movement BEFORE any code.',
+        warn: 'Minimum Window Substring is legitimately Hard. Drawing the window movement is what separates solvers from non-solvers.',
+        qs: [
+          { q: 'Top K Frequent Elements — why is a min-heap of size K better than sorting?', cat: 'dsa', co: '12+ LPA Tier' },
+          { q: 'How does a Trie differ from a HashMap for prefix search?', cat: 'dsa', co: 'Arista' },
+          { q: 'What is 3NF? Give a table that violates it and fix it.', cat: 'sql', co: 'Oracle' },
+        ]
+      },
+      {
+        id: 'b13', phase: 'p3',
+        title: 'CS Core — OS, DBMS, Computer Networks',
+        tags: ['cs'],
+        slots: [
+          { name: 'CS Core', time: '3 hrs', tasks: [
+            'OS: process/thread, context switching, scheduling (FCFS/SJF/RR), paging vs segmentation',
+            'OS: semaphore vs mutex — write a real-world analogy for each. Virtual memory and page faults',
+            'DBMS: normalization (1NF/2NF/3NF), ACID, indexing (B-tree vs hash index), denormalization trade-offs',
+            'SQL: INNER/LEFT/RIGHT/FULL OUTER JOIN, GROUP BY + HAVING, window functions (RANK/PARTITION)',
+            'SQL: 2nd highest salary query — write it 2 ways (subquery + window function)',
+            'CN: OSI 7 layers (all in order), TCP vs UDP, DNS resolution step by step',
+            'CN: HTTP vs HTTPS (what TLS adds), REST API (GET/POST/PUT/DELETE/PATCH), status codes',
+          ]},
+          { name: 'DSA', time: '1.5 hrs', tasks: [
+            'SOLVE: 4 Medium problems from your weakest pattern (identify it) — 25 min each, timed',
+            'For each solution, state time AND space complexity out loud after finishing',
+          ]},
+          { name: 'Aptitude', time: '1 hr', tasks: [
+            'Wipro-style mock: 16 questions in 16 minutes — brutal pace (PrepInsta Wipro mock)',
+            'Full OA simulation: 80 questions, 90 minutes, no phone, no breaks (PrepInsta)',
+            'After: calculate section-wise accuracy %',
+          ]},
+        ],
+        target: 'Quiz yourself: what is 3NF? List OSI layers top to bottom. How does DNS resolution work? Answer out loud, no notes.',
+        warn: 'CS Core is where most students lose 10+ marks. Speaking every answer out loud makes it stick.',
+        qs: [
+          { q: 'What happens step by step when you type "google.com" and press Enter?', cat: 'cn', co: 'Cisco' },
+          { q: 'What is the difference between a process and a thread? How does context switching work?', cat: 'os', co: 'Cisco' },
+          { q: 'Write SQL to find the 2nd highest salary without using LIMIT.', cat: 'sql', co: 'Oracle' },
+        ]
+      },
+      {
+        id: 'b14', phase: 'p3',
+        title: 'Full Revision Sprint — Speed & Recall',
+        tags: ['dsa', 'cs'],
+        slots: [
+          { name: 'DSA Revision', time: '3 hrs', tasks: [
+            'Re-solve from memory, no notes: Two Sum, Valid Parentheses, Best Time to Buy and Sell Stock',
+            'Re-solve from memory: Reverse Linked List, LCA, Number of Islands',
+            'Re-solve from memory: Climbing Stairs (both ways), Coin Change',
+            'Target: all 8 problems in under 3 hours total — time yourself',
+            'Write the pattern name above every solution: "sliding window", "stack", "DFS", "DP-tabulation", etc.',
+          ]},
+          { name: 'CS Core Revision', time: '1.5 hrs', tasks: [
+            'Write your 1-page OS cheat sheet from memory — no notes, then verify',
+            'Write your 1-page DBMS cheat sheet — normalization, ACID, JOIN types, indexing',
+            'Write your 1-page CN cheat sheet — OSI layers, TCP/UDP, DNS, HTTP, REST',
+            'Quiz yourself: cover the right side, say the answer out loud',
+          ]},
+          { name: 'Aptitude', time: '1 hr', tasks: [
+            '30 mixed questions, 25 minutes — no topic filter, real OA conditions',
+            'Identify your final 2 weak topics — commit to 20 more questions on each',
+          ]},
+        ],
+        target: 'Pure revision and speed. No new problems. The goal is recall speed under time pressure.',
+        warn: 'A revision session where you "read your notes" instead of "producing answers from memory" is not revision — it\'s reading. Close the notes.',
+        qs: [
+          { q: 'Semaphore vs mutex — when would you use each? Give a real example.', cat: 'os', co: 'Cisco' },
+          { q: 'What is denormalization? When is it justified despite violating normal forms?', cat: 'sql', co: 'Oracle' },
+          { q: 'TCP vs UDP — name 2 applications best suited for each. Explain why.', cat: 'cn', co: 'Arista' },
+        ]
+      },
+    ],
+    milestone: {
+      title: 'Phase 3 Milestone Test — Final Placement Readiness',
+      desc: 'DP, Heaps, Tries, Hard Sliding Window, OS (process/thread/deadlock/semaphore/scheduling), DBMS (normalization/ACID/JOINs/indexing), CN (OSI/TCP/UDP/DNS/HTTP). Treat it like a real interview.',
+      sections: [
+        {
+          label: 'DSA — LeetCode contest mode, 90 min, 3 problems',
+          qs: [
+            'SOLVE: LeetCode #198 House Robber (from memory, under 15 min)',
+            'SOLVE: LeetCode #347 Top K Frequent Elements (under 20 min)',
+            'SOLVE: LeetCode #207 Course Schedule (under 25 min)',
+            'Write time + space complexity for every solution',
+          ]
+        },
+        {
+          label: 'CS Core — out loud, no notes, 2 minutes per question max',
+          qs: [
+            'List the 4 deadlock conditions. How do you break each?',
+            'Explain the 4 ACID properties with a real-world example for each.',
+            'List all 7 OSI layers in order. What does each layer do?',
+            'Write SQL: find all departments where average salary > 50000.',
+            'What is the difference between INNER JOIN and LEFT JOIN? Draw a Venn diagram.',
+            'What is TCP\'s 3-way handshake? Why is it needed?',
+          ]
+        },
+        {
+          label: 'Full OA Simulation — 80 questions, 90 minutes (PrepInsta)',
+          qs: [
+            'Do this under exam conditions: alone, no phone, no breaks, no hints',
+            'Record section-wise accuracy: Quant %, Reasoning %, Verbal %, DI %',
+            'Compare with your Phase 1 aptitude scores — the improvement gap is your real progress',
+          ]
+        }
+      ]
+    }
+  }
+];
+
+const COMPANIES = [
+  {
+    name: '12+ LPA — Software Tier',
+    pkg: '12–35 LPA',
+    cgpa: '7.0+',
+    role: 'SDE / Software Engineer / Associate Developer',
+    tags: [{ t: 'DSA Medium', c: '#EEF2FF', tc: '#4338CA' }, { t: 'CS Core Heavy', c: '#F0F9FF', tc: '#0369A1' }, { t: 'Project Depth', c: '#ECFDF5', tc: '#059669' }],
+    rounds: [
+      { n: 'Round 1', t: 'Online Assessment (75–100 min)', items: ['1–2 DSA: Easy to Medium (arrays, strings, LL, stacks, trees)', 'MCQs: OS, DBMS, CN, OOP, Aptitude — all covered', 'SQL query writing (JOINs, GROUP BY) appears frequently', 'Some add a behavioral Work-Style section — answer consistently'] },
+      { n: 'Round 2', t: 'Technical Interview 1 (45–60 min)', items: ['Introduce yourself + deep project dive — know every design choice', 'DSA: 1–2 Medium problems, always optimize from brute force', 'State time AND space complexity immediately after solving', 'CS fundamentals: pick 1–2 from OS / DBMS / CN based on your project'] },
+      { n: 'Round 3', t: 'Technical Interview 2 (45 min)', items: ['Harder DSA or entry-level system design (URL shortener, parking lot)', 'SQL deep dive: complex JOINs, window functions, query optimization', 'Trade-off questions: "why this DS and not that one?"', 'Behavioral questions woven into technical responses'] },
+    ],
+    tip: 'For every DSA solution, say time and space complexity out loud before you stop. Interviewers at this tier expect you to know without being asked.'
+  },
+  {
+    name: 'Service Tier — TCS, Infosys, Wipro, Cognizant',
+    pkg: '3.5–8 LPA',
+    cgpa: '6.0+',
+    role: 'Trainee / Systems Engineer / Analyst',
+    tags: [{ t: 'Aptitude Heavy', c: '#FFFBEB', tc: '#92400E' }, { t: 'DSA Easy', c: '#ECFDF5', tc: '#059669' }, { t: 'HR Round', c: '#F3E8FF', tc: '#6B21A8' }],
+    rounds: [
+      { n: 'Round 1', t: 'Online Assessment (90 min)', items: ['Quantitative aptitude (25–30 questions, 30–40 min) — speed is the differentiator', 'Logical reasoning: coding-decoding, seating, blood relations, direction sense', 'Verbal: RC, para jumbles, fill in the blanks, grammar', 'TCS NQT adds a Coding Section (2 Easy/Medium problems, 45 min)'] },
+      { n: 'Round 2', t: 'Technical Interview (30–45 min)', items: ['C++/Java/Python fundamentals — the 4 OOP pillars for certain', 'DBMS: basic SQL + normalization (asked in almost every TCS/Infy TR)', 'OS: process vs thread, scheduling, deadlock — prepared answers needed', 'Your main project: technologies used, challenges, your role exactly'] },
+      { n: 'Round 3', t: 'HR Interview (20–30 min)', items: ['Tell me about yourself — prepare a tight 90-second version', 'Why our company? Where do you see yourself in 5 years?', 'Strengths, weaknesses — be honest but strategic', 'Relocation, night shifts, bond agreement — know the company\'s terms'] },
+    ],
+    tip: 'Aptitude is the real filter here. Missing the OA cut-off makes the rest irrelevant. Aim for 80%+ accuracy, not just completion.'
+  },
+  {
+    name: 'Product Mid-Tier — Zoho, Freshworks, Postman',
+    pkg: '8–18 LPA',
+    cgpa: '6.5+',
+    role: 'Junior Engineer / SDE-1',
+    tags: [{ t: 'Coding Heavy', c: '#EEF2FF', tc: '#4338CA' }, { t: 'No OOP MCQs', c: '#ECFDF5', tc: '#059669' }, { t: 'Build Mentality', c: '#F0F9FF', tc: '#0369A1' }],
+    rounds: [
+      { n: 'Round 1', t: 'Coding Test (90–120 min)', items: ['2–4 problems: Easy to Medium, Zoho often has custom problems off LeetCode', 'Correctness + code quality matter — clean, readable code beats messy AC', 'Zoho manual review: actual engineers read your code', 'Freshworks adds MCQs: OOP, DBMS, basic system concepts'] },
+      { n: 'Round 2', t: 'Technical Interviews (2–3 rounds, 45 min each)', items: ['Live coding — expected to code in real time, explain every step', 'Project walk-through: not just what you built, but every architecture decision', 'CS core: tailored to your project stack', 'Zoho grills on problem-solving approach, not just the answer'] },
+    ],
+    tip: 'Zoho is notorious for filtering hard on coding ability over theory. Solve problems cleanly and explain your thinking as you go — silence kills in their interviews.'
+  },
+];
+
+/* ═══════════════════════════════════════════════════════════════
+   INDEXED DB STORAGE
+═══════════════════════════════════════════════════════════════ */
+let db;
+function initDB() {
+  return new Promise((res, rej) => {
+    const req = indexedDB.open('PlacementOS_v2', 1);
+    req.onupgradeneeded = e => {
+      const d = e.target.result;
+      if (!d.objectStoreNames.contains('kv')) d.createObjectStore('kv', { keyPath: 'k' });
+      if (!d.objectStoreNames.contains('logs')) d.createObjectStore('logs', { keyPath: 'id', autoIncrement: true });
+    };
+    req.onsuccess = e => { db = e.target.result; res(); };
+    req.onerror = () => rej();
+  });
+}
+function dbGet(key) {
+  return new Promise(res => {
+    const tx = db.transaction('kv', 'readonly');
+    const req = tx.objectStore('kv').get(key);
+    req.onsuccess = () => res(req.result ? req.result.v : null);
+    req.onerror = () => res(null);
+  });
+}
+function dbSet(key, val) {
+  return new Promise(res => {
+    const tx = db.transaction('kv', 'readwrite');
+    tx.objectStore('kv').put({ k: key, v: val });
+    tx.oncomplete = () => res();
+  });
+}
+function dbAddLog(log) {
+  return new Promise(res => {
+    const tx = db.transaction('logs', 'readwrite');
+    tx.objectStore('logs').add(log);
+    tx.oncomplete = () => res();
+  });
+}
+function dbGetLogs() {
+  return new Promise(res => {
+    const tx = db.transaction('logs', 'readonly');
+    const req = tx.objectStore('logs').getAll();
+    req.onsuccess = () => res(req.result || []);
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   APPLICATION STATE
+═══════════════════════════════════════════════════════════════ */
+let S = {
+  tasks: {},       // { [blockId_slotIdx_taskIdx]: true }
+  iqDone: {},      // { [blockId_qIdx]: true }
+  blockDone: {},   // { [blockId]: true }
+  scores: {},      // { [phaseId]: score }
+  problemsSolved: 0,
+  totalHours: 0,
+  sessions: 0,
+  focusBlockId: null,
+};
+
+let logQuality = 'ok';
+let activeView = 'dashboard';
+let focusBlockIdx = 0;
+
+/* ═══════════════════════════════════════════════════════════════
+   STATE PERSISTENCE
+═══════════════════════════════════════════════════════════════ */
+async function saveState() {
+  await dbSet('state', S);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════════════════════════ */
+const VIEW_TITLES = {
+  dashboard: 'Dashboard',
+  topics: 'Topics',
+  milestones: 'Milestones',
+  review: 'Review',
+  companies: 'Companies',
+  history: 'Activity',
+};
+function nav(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const btns = document.querySelectorAll('.nav-item');
+  btns.forEach(b => { if (b.getAttribute('onclick') === `nav('${id}')`) b.classList.add('active'); });
+  document.getElementById('header-title').textContent = VIEW_TITLES[id] || id;
+  activeView = id;
+  if (id === 'history') buildHistory();
+  if (id === 'review') buildReview();
+  if (id === 'companies') buildCompanies();
+  if (id === 'milestones') buildMilestones();
+  if (id === 'topics') buildTopics();
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   COMPUTED STATE HELPERS
+═══════════════════════════════════════════════════════════════ */
+function allTopics() {
+  return PHASES.flatMap(p => p.topics);
+}
+function topicProgress(t) {
+  let total = 0, done = 0;
+  t.slots.forEach((sl, si) => {
+    sl.tasks.forEach((_, ti) => {
+      total++;
+      if (S.tasks[`${t.id}_${si}_${ti}`]) done++;
+    });
+  });
+  return { total, done };
+}
+function phaseTopics(phaseId) {
+  return PHASES.find(p => p.id === phaseId).topics;
+}
+function phaseProgress(phaseId) {
+  const topics = phaseTopics(phaseId);
+  const done = topics.filter(t => S.blockDone[t.id]).length;
+  return { done, total: topics.length };
+}
+function overallProgress() {
+  const topics = allTopics();
+  const done = topics.filter(t => S.blockDone[t.id]).length;
+  return { done, total: topics.length };
+}
+function currentFocusTopic() {
+  const topics = allTopics();
+  if (S.focusBlockId) {
+    const t = topics.find(t => t.id === S.focusBlockId);
+    if (t) return t;
+  }
+  return topics.find(t => !S.blockDone[t.id]) || topics[topics.length - 1];
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   STATS & HEADER
+═══════════════════════════════════════════════════════════════ */
+function updateStats() {
+  const { done, total } = overallProgress();
+  const pct = total > 0 ? Math.round(done / total * 100) : 0;
+
+  // Sidebar
+  document.getElementById('sf-done').textContent = done;
+  document.getElementById('sf-total').textContent = total;
+  document.getElementById('sf-bar').style.width = pct + '%';
+
+  // Nav badges
+  document.getElementById('nb-topics').textContent = `${done}/${total}`;
+
+  // Dashboard stats
+  document.getElementById('st-problems').textContent = S.problemsSolved || 0;
+  document.getElementById('st-topics').textContent = `${done}/${total}`;
+  document.getElementById('st-topics-sub').textContent = pct + '% done';
+  document.getElementById('st-hours').textContent = (parseFloat(S.totalHours) || 0).toFixed(1) + 'h';
+  document.getElementById('st-sessions-sub').textContent = (S.sessions || 0) + ' sessions';
+
+  // Date
+  document.getElementById('header-date').textContent = new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+
+  // Phase progress rows
+  buildPhaseRows();
+
+  // Focus strip
+  buildFocusStrip();
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PHASE ROWS (dashboard sidebar)
+═══════════════════════════════════════════════════════════════ */
+function buildPhaseRows() {
+  const el = document.getElementById('phase-rows');
+  let html = '';
+  PHASES.forEach(p => {
+    const { done, total } = phaseProgress(p.id);
+    const pct = total > 0 ? Math.round(done / total * 100) : 0;
+    const allDone = done === total;
+    const isActive = !allDone && PHASES.slice(0, PHASES.indexOf(p)).every(pp => phaseProgress(pp.id).done === phaseProgress(pp.id).total);
+    html += `<div class="phase-row" onclick="nav('topics')">
+      <div class="phase-dot ${allDone ? 'done' : isActive ? 'active' : ''}"></div>
+      <div class="phase-row-inner">
+        <div class="phase-name">${p.label} — ${p.title}</div>
+        <div class="phase-prog-bar"><div class="phase-prog-bar-fill" style="width:${pct}%"></div></div>
+      </div>
+      <div class="phase-pct">${done}/${total}</div>
+    </div>`;
+  });
+  el.innerHTML = html;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   FOCUS STRIP
+═══════════════════════════════════════════════════════════════ */
+function buildFocusStrip() {
+  const topic = currentFocusTopic();
+  if (!topic) return;
+  const phase = PHASES.find(p => p.id === topic.phase);
+  const { done, total } = topicProgress(topic);
+  const pct = total > 0 ? Math.round(done / total * 100) : 0;
+  const isDone = !!S.blockDone[topic.id];
+
+  document.getElementById('focus-eyebrow').textContent = phase.label + ' · ' + phase.title;
+  document.getElementById('focus-title').textContent = topic.title;
+  document.getElementById('focus-sub').textContent = topic.tags.map(t => t.toUpperCase()).join(' · ');
+
+  // Progress ring
+  const circ = 2 * Math.PI * 22;
+  const offset = circ - (pct / 100) * circ;
+  document.getElementById('ring-fill').setAttribute('stroke-dashoffset', offset.toFixed(2));
+  document.getElementById('ring-fill').setAttribute('stroke-dasharray', circ.toFixed(2));
+  document.getElementById('ring-text').textContent = pct + '%';
+
+  // Slots
+  let bodyHTML = '';
+  topic.slots.forEach((sl, si) => {
+    bodyHTML += `<div class="focus-slot"><div class="slot-head"><span class="slot-name">${sl.name}</span><span class="slot-time-tag">${sl.time}</span></div><ul class="task-list">`;
+    sl.tasks.forEach((t, ti) => {
+      const key = `${topic.id}_${si}_${ti}`;
+      const checked = !!S.tasks[key];
+      const isLC = t.startsWith('SOLVE:');
+      bodyHTML += `<li class="task-item" onclick="toggleTask('${topic.id}','${key}',${si},${ti})">
+        <div class="task-check ${checked ? 'checked' : ''}"><svg viewBox="0 0 9 9"><polyline points="1.5,4.5 3.5,7 7.5,2"/></svg></div>
+        <span class="task-text ${checked ? 'done' : ''}">${t.replace('SOLVE:', '<strong style="color:var(--blue)">SOLVE:</strong>')}</span>
+        ${isLC ? '<span class="lc-tag">LC</span>' : ''}
+      </li>`;
+    });
+    bodyHTML += `</ul></div>`;
+  });
+  document.getElementById('focus-body').innerHTML = bodyHTML;
+
+  // Target & warn
+  let targetHTML = '';
+  if (topic.target) targetHTML += `<div class="focus-target"><strong>Target:</strong> ${topic.target}</div>`;
+  if (topic.warn) targetHTML += `<div class="focus-warn">${topic.warn}</div>`;
+  document.getElementById('focus-target-area').innerHTML = targetHTML;
+
+  // Complete button
+  const btn = document.getElementById('focus-complete-btn');
+  btn.textContent = isDone ? 'Completed — view next topic' : 'Mark Complete & Log';
+  btn.className = 'btn-complete' + (isDone ? ' done' : '');
+}
+
+function toggleTask(blockId, key, si, ti) {
+  S.tasks[key] = !S.tasks[key];
+  saveState();
+  updateStats();
+}
+
+function focusMarkComplete() {
+  const topic = currentFocusTopic();
+  if (!topic) return;
+  S.blockDone[topic.id] = true;
+
+  // Auto-log session
+  const { done, total } = topicProgress(topic);
+  dbAddLog({
+    date: new Date().toISOString(),
+    dateStr: new Date().toLocaleDateString('en-IN'),
+    note: `Completed: ${topic.title}`,
+    probs: 0,
+    hrs: 0,
+    quality: 'ok',
+    auto: true,
+  });
+  S.sessions = (S.sessions || 0) + 1;
+
+  // Move to next topic
+  const topics = allTopics();
+  const idx = topics.findIndex(t => t.id === topic.id);
+  const next = topics[idx + 1];
+  if (next) S.focusBlockId = next.id;
+  else S.focusBlockId = null;
+
+  saveState();
+  updateStats();
+  toast('Topic marked complete');
+}
+
+function focusNext() {
+  const topic = currentFocusTopic();
+  const topics = allTopics();
+  const idx = topics.findIndex(t => t.id === topic.id);
+  const next = topics.find((t, i) => i > idx && !S.blockDone[t.id]) || topics.find(t => !S.blockDone[t.id]);
+  if (next) { S.focusBlockId = next.id; saveState(); updateStats(); }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TOPICS VIEW
+═══════════════════════════════════════════════════════════════ */
+let topicFilter = 'all';
+function filterTopics(f, btn) {
+  topicFilter = f;
+  document.querySelectorAll('#topics-filter .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  buildTopics();
+}
+function buildTopics() {
+  const topics = allTopics();
+  let list = topics;
+  if (topicFilter === 'done') list = topics.filter(t => S.blockDone[t.id]);
+  else if (topicFilter === 'pending') list = topics.filter(t => !S.blockDone[t.id]);
+  else if (['dsa', 'cs', 'apt', 'cpp'].includes(topicFilter)) list = topics.filter(t => t.tags.includes(topicFilter));
+
+  const fc = document.getElementById('fc-all');
+  if (fc) fc.textContent = topics.length;
+
+  const el = document.getElementById('topic-list');
+  el.innerHTML = list.map(t => buildTopicHTML(t)).join('');
+}
+function buildTopicHTML(t) {
+  const phase = PHASES.find(p => p.id === t.phase);
+  const { done, total } = topicProgress(t);
+  const pct = total > 0 ? Math.round(done / total * 100) : 0;
+  const isDone = !!S.blockDone[t.id];
+  const isCurrent = currentFocusTopic()?.id === t.id;
+  const phaseIdx = PHASES.indexOf(phase);
+  const globalIdx = allTopics().indexOf(t);
+
+  return `<div class="topic-block${isDone ? ' is-done' : ''}${isCurrent ? ' is-current' : ''}" id="tb_${t.id}">
+    <div class="topic-head" onclick="toggleTopicBlock('${t.id}')">
+      <span class="topic-num">${String(globalIdx + 1).padStart(2, '0')}</span>
+      <div class="topic-info">
+        <div class="topic-name">${t.title}</div>
+        <div class="topic-meta">
+          ${t.tags.map(tag => `<span class="topic-tag tag-${tag}">${tag.toUpperCase()}</span>`).join('')}
+          <span style="font-size:10px;color:var(--text3)">${phase.label}</span>
+        </div>
+      </div>
+      <div class="topic-right">
+        <span class="topic-tasks-done">${done}/${total}</span>
+        <div class="topic-check-circle ${isDone ? 'done' : ''}"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div>
+        <div class="topic-chevron"><svg viewBox="0 0 16 16"><polyline points="4,6 8,10 12,6"/></svg></div>
+      </div>
+    </div>
+    <div class="topic-body" id="tbody_${t.id}">
+      <div class="slots-grid">
+        ${t.slots.map((sl, si) => `
+          <div class="slot-card">
+            <div class="slot-card-head">
+              <span class="slot-card-name">${sl.name}</span>
+              <span class="slot-card-time">${sl.time}</span>
+            </div>
+            <ul class="task-list">
+              ${sl.tasks.map((task, ti) => {
+                const key = `${t.id}_${si}_${ti}`;
+                const checked = !!S.tasks[key];
+                const isLC = task.startsWith('SOLVE:');
+                return `<li class="task-item" onclick="toggleTaskTopic('${t.id}','${key}',event)">
+                  <div class="task-check ${checked ? 'checked' : ''}"><svg viewBox="0 0 9 9"><polyline points="1.5,4.5 3.5,7 7.5,2"/></svg></div>
+                  <span class="task-text ${checked ? 'done' : ''}">${task.replace('SOLVE:', '<strong style="color:var(--blue)">SOLVE:</strong>')}</span>
+                  ${isLC ? '<span class="lc-tag">LC</span>' : ''}
+                </li>`;
+              }).join('')}
+            </ul>
+          </div>
+        `).join('')}
+      </div>
+      ${t.target ? `<div class="body-target"><strong>Target:</strong> ${t.target}</div>` : ''}
+      ${t.warn ? `<div class="body-warn">${t.warn}</div>` : ''}
+      ${t.qs.length ? `
+        <div class="iq-section">
+          <div class="iq-section-label">Key interview questions</div>
+          <div class="iq-list">
+            ${t.qs.map((q, qi) => {
+              const key = `${t.id}_q${qi}`;
+              const answered = !!S.iqDone[key];
+              return `<div class="iq-item ${answered ? 'answered' : ''}" onclick="toggleIQ('${key}')">
+                <div class="iq-item-info">
+                  <div class="iq-item-meta">
+                    <span class="iq-cat-tag cat-${q.cat}">${q.cat.toUpperCase()}</span>
+                    <span class="iq-company">${q.co}</span>
+                  </div>
+                  <div class="iq-question">${q.q}</div>
+                </div>
+                <div class="iq-tick"><svg viewBox="0 0 9 9"><polyline points="1.5,4.5 3.5,7 7.5,2"/></svg></div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+      ` : ''}
+      <div class="topic-progress-row">
+        <div class="topic-prog-bar"><div class="topic-prog-bar-fill" style="width:${pct}%"></div></div>
+        <span class="topic-prog-text">${done}/${total} tasks</span>
+        <button class="btn-mark-complete ${isDone ? 'is-done' : ''}" onclick="markTopicDone('${t.id}')">
+          ${isDone ? 'Completed' : 'Mark complete'}
+        </button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function toggleTopicBlock(id) {
+  const el = document.getElementById('tb_' + id);
+  el.classList.toggle('open');
+}
+
+function toggleTaskTopic(blockId, key, e) {
+  e.stopPropagation();
+  S.tasks[key] = !S.tasks[key];
+  saveState();
+  // Refresh just this block
+  const topic = allTopics().find(t => t.id === blockId);
+  const container = document.getElementById('tb_' + blockId);
+  if (container) {
+    const wasOpen = container.classList.contains('open');
+    container.outerHTML = buildTopicHTML(topic);
+    const fresh = document.getElementById('tb_' + blockId);
+    if (wasOpen) fresh.classList.add('open');
+  }
+  updateStats();
+}
+
+function markTopicDone(id) {
+  S.blockDone[id] = !S.blockDone[id];
+  if (S.blockDone[id]) {
+    S.sessions = (S.sessions || 0) + 1;
+    dbAddLog({ date: new Date().toISOString(), dateStr: new Date().toLocaleDateString('en-IN'), note: 'Completed topic', probs: 0, hrs: 0, quality: 'ok', auto: true });
+    toast('Topic complete');
+  }
+  saveState();
+  updateStats();
+  buildTopics();
+}
+
+function toggleIQ(key) {
+  S.iqDone[key] = !S.iqDone[key];
+  saveState();
+  // Re-render the item
+  buildTopics();
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   MILESTONES VIEW
+═══════════════════════════════════════════════════════════════ */
+function buildMilestones() {
+  const el = document.getElementById('milestone-list');
+  let html = '';
+  PHASES.forEach(p => {
+    const m = p.milestone;
+    const { done, total } = phaseProgress(p.id);
+    const isUnlocked = done === total;
+    const score = S.scores[p.id];
+    const statusClass = score !== undefined ? 'status-done' : isUnlocked ? 'status-available' : 'status-locked';
+    const statusText = score !== undefined ? `Score: ${score}%` : isUnlocked ? 'Available — ready to take' : `Locked — complete ${total - done} more topic${total - done !== 1 ? 's' : ''}`;
+
+    html += `<div class="milestone-card">
+      <div class="milestone-card-head">
+        <div class="milestone-phase-label">${p.label} · ${p.title}</div>
+        <div class="milestone-card-title">${m.title}</div>
+        <div class="milestone-card-desc">${m.desc}</div>
+        <div class="milestone-status-row">
+          <span class="milestone-status-chip ${statusClass}">${statusText}</span>
+          ${!isUnlocked ? `<span class="milestone-unlock-hint">${done}/${total} topics done</span>` : ''}
+        </div>
+      </div>
+      ${isUnlocked ? `
+        <div class="milestone-sections">
+          ${m.sections.map((sec, si) => `
+            <div class="milestone-section-card">
+              <div class="milestone-section-label">${sec.label}</div>
+              <div class="milestone-q-list">
+                ${sec.qs.map((q, qi) => `
+                  <div class="milestone-q">
+                    <span class="milestone-q-num">${String(qi + 1).padStart(2, '0')}</span>
+                    <span>${q}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="milestone-score-row">
+          <span class="score-label">Your score:</span>
+          <input class="score-input" type="number" id="score-${p.id}" min="0" max="100" placeholder="0" value="${score !== undefined ? score : ''}">
+          <span class="score-max">/ 100</span>
+          <button class="btn-save-score" onclick="saveScore('${p.id}')">Save</button>
+          ${score !== undefined ? `<span class="score-display ${score >= 70 ? 'score-hi' : score >= 50 ? 'score-mid' : 'score-lo'}">${score}%</span>` : ''}
+        </div>
+      ` : ''}
+    </div>`;
+  });
+  el.innerHTML = html;
+}
+
+function saveScore(phaseId) {
+  const val = parseInt(document.getElementById('score-' + phaseId).value);
+  if (isNaN(val)) return;
+  S.scores[phaseId] = Math.min(100, Math.max(0, val));
+  saveState();
+  buildMilestones();
+  toast('Score saved');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   REVIEW VIEW
+═══════════════════════════════════════════════════════════════ */
+let reviewFilter = 'all';
+function filterReview(f, btn) {
+  reviewFilter = f;
+  document.querySelectorAll('#review-filters .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  buildReview();
+}
+function buildReview() {
+  const topics = allTopics();
+  let allQs = [];
+  topics.forEach(t => {
+    t.qs.forEach((q, qi) => {
+      allQs.push({ ...q, blockId: t.id, qi, key: `${t.id}_q${qi}` });
+    });
+  });
+
+  let filtered = allQs;
+  if (reviewFilter === 'reviewed') filtered = allQs.filter(q => S.iqDone[q.key]);
+  else if (reviewFilter === 'pending') filtered = allQs.filter(q => !S.iqDone[q.key]);
+  else if (!['all', 'reviewed', 'pending'].includes(reviewFilter)) filtered = allQs.filter(q => q.cat === reviewFilter);
+
+  const total = allQs.length;
+  const reviewed = allQs.filter(q => S.iqDone[q.key]).length;
+  document.getElementById('nb-review').textContent = `${reviewed}/${total}`;
+
+  const el = document.getElementById('review-grid');
+  if (!filtered.length) { el.innerHTML = '<div class="empty-state">No questions match this filter.</div>'; return; }
+
+  el.innerHTML = filtered.map(q => {
+    const answered = !!S.iqDone[q.key];
+    return `<div class="review-card ${answered ? 'reviewed' : ''}" onclick="toggleReviewQ('${q.key}')">
+      <div class="review-card-meta">
+        <span class="iq-cat-tag cat-${q.cat}">${q.cat.toUpperCase()}</span>
+        <div class="review-tick"><svg viewBox="0 0 9 9"><polyline points="1.5,4.5 3.5,7 7.5,2"/></svg></div>
+      </div>
+      <div class="review-card-q">${q.q}</div>
+      <div class="review-card-co">${q.co}</div>
+    </div>`;
+  }).join('');
+}
+function toggleReviewQ(key) {
+  S.iqDone[key] = !S.iqDone[key];
+  saveState();
+  buildReview();
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   COMPANIES VIEW
+═══════════════════════════════════════════════════════════════ */
+function buildCompanies() {
+  const el = document.getElementById('company-grid');
+  el.innerHTML = COMPANIES.map(c => `
+    <div class="co-card">
+      <div class="co-card-head">
+        <div class="co-card-name">${c.name}</div>
+        <div class="co-card-meta">${c.pkg} · ${c.role} · CGPA ${c.cgpa}</div>
+        <div class="co-tag-row">
+          ${c.tags.map(t => `<span class="co-tag" style="background:${t.c};color:${t.tc}">${t.t}</span>`).join('')}
+        </div>
+      </div>
+      <div class="rounds-grid">
+        ${c.rounds.map(r => `
+          <div class="round-block">
+            <div class="round-num">${r.n}</div>
+            <div class="round-title-txt">${r.t}</div>
+            ${r.items.map(i => `<div class="round-item"><span class="round-arrow">→</span>${i}</div>`).join('')}
+          </div>
+        `).join('')}
+      </div>
+      ${c.tip ? `<div class="co-tip">${c.tip}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ACTIVITY / HISTORY
+═══════════════════════════════════════════════════════════════ */
+async function buildHistory() {
+  const logs = await dbGetLogs();
+  const totalProbs = logs.reduce((a, l) => a + (l.probs || 0), 0);
+  const totalHrs = logs.reduce((a, l) => a + (parseFloat(l.hrs) || 0), 0);
+  const { done, total } = overallProgress();
+
+  const stats = [
+    { val: S.problemsSolved || 0, label: 'Problems solved', max: 60, color: 'var(--blue)' },
+    { val: (parseFloat(S.totalHours) || 0).toFixed(1), label: 'Hours logged', max: 120, color: 'var(--amber)' },
+    { val: S.sessions || 0, label: 'Sessions', max: 60, color: 'var(--green)' },
+    { val: done, label: 'Topics done', max: total, color: 'var(--purple)' },
+    { val: Object.values(S.scores || {}).filter(s => s >= 70).length, label: 'Milestones passed', max: 3, color: 'var(--green)' },
+    { val: Object.values(S.iqDone || {}).filter(Boolean).length, label: 'Questions reviewed', max: allTopics().reduce((a, t) => a + t.qs.length, 0), color: 'var(--blue)' },
+  ];
+
+  document.getElementById('hist-stats').innerHTML = stats.map(s => `
+    <div class="hist-stat">
+      <div class="hist-val" style="color:${s.color}">${s.val}</div>
+      <div class="hist-label">${s.label}</div>
+      <div class="hist-bar"><div class="hist-bar-fill" style="background:${s.color};width:${Math.min(100, parseFloat(s.val) / s.max * 100)}%"></div></div>
+    </div>
+  `).join('');
+
+  const feed = document.getElementById('feed-list');
+  if (!logs.length) { feed.innerHTML = '<div class="empty-state">No sessions logged yet.</div>'; return; }
+  const qMap = { good: ['feed-good', 'Focused'], ok: ['feed-ok', 'Okay'], bad: ['feed-bad', 'Distracted'] };
+  feed.innerHTML = [...logs].reverse().slice(0, 40).map(l => {
+    const [cls, label] = qMap[l.quality] || ['feed-ok', 'Logged'];
+    return `<div class="feed-entry">
+      <div class="feed-dot" style="background:${l.quality === 'good' ? 'var(--green)' : l.quality === 'bad' ? 'var(--red)' : 'var(--amber)'}"></div>
+      <div class="feed-body">
+        <div class="feed-note">${l.note || 'Session logged'}</div>
+        <div class="feed-meta">${l.dateStr} ${l.probs > 0 ? '· ' + l.probs + ' problems' : ''} ${l.hrs > 0 ? '· ' + l.hrs + 'h' : ''}</div>
+      </div>
+      ${!l.auto ? `<span class="feed-tag ${cls}">${label}</span>` : ''}
+    </div>`;
+  }).join('');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   LOG SESSION
+═══════════════════════════════════════════════════════════════ */
+function setQuality(q) {
+  logQuality = q;
+  ['good', 'ok', 'bad'].forEach(v => {
+    const btn = document.getElementById('q-' + v);
+    btn.className = 'q-btn' + (v === q ? ` active-${v}` : '');
+  });
+}
+
+async function submitLog() {
+  const probs = parseInt(document.getElementById('l-probs').value) || 0;
+  const hrs = parseFloat(document.getElementById('l-hrs').value) || 0;
+  const note = document.getElementById('l-notes').value.trim();
+
+  S.problemsSolved = (S.problemsSolved || 0) + probs;
+  S.totalHours = (parseFloat(S.totalHours) || 0) + hrs;
+  S.sessions = (S.sessions || 0) + 1;
+
+  await dbAddLog({
+    date: new Date().toISOString(),
+    dateStr: new Date().toLocaleDateString('en-IN'),
+    note: note || 'Study session',
+    probs,
+    hrs,
+    quality: logQuality,
+    auto: false,
+  });
+
+  await saveState();
+  updateStats();
+
+  document.getElementById('l-probs').value = '';
+  document.getElementById('l-hrs').value = '';
+  document.getElementById('l-notes').value = '';
+  setQuality('ok');
+  toast('Session logged');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   EXPORT / IMPORT
+═══════════════════════════════════════════════════════════════ */
+async function exportData() {
+  const logs = await dbGetLogs();
+  const data = { state: S, logs, exportDate: new Date().toISOString(), version: 'v1' };
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+  a.download = `placement_${new Date().toISOString().split('T')[0]}.json`;
+  a.click();
+  toast('Exported');
+}
+function importData() {
+  const i = document.createElement('input');
+  i.type = 'file';
+  i.accept = '.json';
+  i.onchange = async e => {
+    const text = await e.target.files[0].text();
+    const data = JSON.parse(text);
+    if (data.state) Object.assign(S, data.state);
+    await saveState();
+    updateStats();
+    toast('Imported — data restored');
+  };
+  i.click();
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════════════════════ */
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════════════════ */
+async function init() {
+  await initDB();
+  const saved = await dbGet('state');
+  if (saved) Object.assign(S, saved);
+  if (!S.tasks) S.tasks = {};
+  if (!S.iqDone) S.iqDone = {};
+  if (!S.blockDone) S.blockDone = {};
+  if (!S.scores) S.scores = {};
+
+  setQuality('ok');
+  updateStats();
+}
+init();
+</script>
+</body>
+</html>
