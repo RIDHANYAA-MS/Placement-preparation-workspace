@@ -12,11 +12,6 @@ A self-contained placement preparation workspace built for Amrita Chennai studen
 - 30-day schedule built in — 5–6 hours per day
 - Export and import your progress as JSON
 
-## How to use
-
-Open the link below in any browser. Everything runs locally — no login, no server, no installation.
-
-**Live site:** https://YOUR-USERNAME.github.io/placement-workspace/
 
 Progress is saved automatically in your browser. Use Export / Import to move data between devices.
 
